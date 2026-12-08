@@ -1,11 +1,11 @@
 [versions]
 androidx-lifecycle = "2.10.0"
-compose-multiplatform = "1.12.2" # Keep aligned with Jewel's supported Compose 1.12 line
-jewel = "0.42.0-263.7307.200"
+compose-multiplatform = "1.13.0" # Keep aligned with Jewel's Compose 1.13 line
+jewel = "0.43.0-263.8311.190"
 junit = "4.13.2"
 junit-jupiter = "5.11.4"
 junit-platform = "1.11.4"
-spectre = "0.2.1"
+spectre = "0.10.0"
 kotlin = "2.3.21" # Jewel requires Kotlin 2.3.20 or newer
 ksp = "2.3.8" # KSP 2.3.x is independent of Kotlin patch version; latest as of Room 2.8.4
 kotlinx-coroutines = "1.11.0"

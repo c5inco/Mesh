@@ -2,14 +2,15 @@ package des.c5inco.mesh.mcp
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.renderComposeScene
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.use
 import des.c5inco.mesh.common.toColor
 import des.c5inco.mesh.common.toHexStringNoHash
 import data.MAX_GRID_SIZE
@@ -704,18 +705,22 @@ class MeshMcpServer(private val configuration: AppConfiguration) {
             return error("The render would be ${width * scale}×${height * scale} px; the limit is $MAX_RENDER_SIDE px per side, so use a smaller scale")
         }
 
-        val painter = meshGradientPainter(points, handles) ?: return error("The mesh has no complete patch to render")
         // The canvas blurs by this many pixels at 1x; scale it like the app's 2x and 3x PNG export.
         val blurRadius = (meshState.blurLevel * MAX_BLUR_LEVEL).roundToInt().toFloat() * scale
-        val png = renderComposeScene(width * scale, height * scale, Density(scale.toFloat())) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        renderEffect = if (blurRadius > 0f) BlurEffect(blurRadius, blurRadius, TileMode.Clamp) else null
-                    }
-                    .paint(painter, sizeToIntrinsics = false)
-            )
+        val png = ImageComposeScene(width * scale, height * scale, Density(scale.toFloat())).use { scene ->
+            // Compose 1.13 registers its graphics implementation when the scene is created.
+            val painter = meshGradientPainter(points, handles) ?: return error("The mesh has no complete patch to render")
+            scene.setContent {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            renderEffect = if (blurRadius > 0f) BlurEffect(blurRadius, blurRadius, TileMode.Clamp) else null
+                        }
+                        .paint(painter, sizeToIntrinsics = false)
+                )
+            }
+            scene.render()
         }.use { image ->
             // Skia objects hold native memory until closed.
             requireNotNull(image.encodeToData(EncodedImageFormat.PNG)).use { it.bytes }

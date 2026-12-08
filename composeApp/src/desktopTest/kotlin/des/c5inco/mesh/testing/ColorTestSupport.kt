@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.seconds
 
 suspend fun ComposeAutomator.addCustomColor(hex: String) {
     performSemanticsClick(waitForSidePanelTag(MeshTestTags.ADD_CUSTOM_COLOR))
-    waitForVisualIdle()
+    waitForIdle()
 
     // The input refills its last valid color whenever its focus changes. In GUI runs focus sometimes
     // moves while the robot is typing, after a popup from the previous step closes, so retype until
@@ -28,7 +28,7 @@ suspend fun ComposeAutomator.addCustomColor(hex: String) {
     }
     check(typed) { "Could not type $hex into the custom color input" }
     pressEnter()
-    waitForVisualIdle()
+    waitForIdle()
 }
 
 suspend fun ComposeAutomator.openPointColorDropdown(row: Int, col: Int) {
@@ -37,7 +37,7 @@ suspend fun ComposeAutomator.openPointColorDropdown(row: Int, col: Int) {
         refreshWindows()
         findByText("7766EE").firstOrNull()
     }
-    waitForVisualIdle()
+    waitForIdle()
 }
 
 suspend fun ComposeAutomator.selectColorInOpenDropdown(hex: String): AutomatorNode {
@@ -46,7 +46,7 @@ suspend fun ComposeAutomator.selectColorInOpenDropdown(hex: String): AutomatorNo
         findOneByText(hex)
     }
     performSemanticsClick(colorOption)
-    waitForVisualIdle()
+    waitForIdle()
     return colorOption
 }
 

@@ -60,7 +60,8 @@ class MeshGuiTest {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
             waitForTestTag(MeshTestTags.GRADIENT_CANVAS)
-            waitForVisualIdle()
+            // These assertions only need the semantics tree to settle, without screen capture.
+            waitForIdle()
         }
     }
 
@@ -69,7 +70,7 @@ class MeshGuiTest {
     fun `side panel exposes mesh controls`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
 
             val rowsInput = waitForSidePanelTag(MeshTestTags.ROWS_INPUT)
             assertTrue(rowsInput.editableText == "3", "Rows input should default to 3")
@@ -87,13 +88,13 @@ class MeshGuiTest {
     fun `toggling show points renders point cursors on the canvas`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
 
             assertTrue(findOneByText("0,0") == null, "Point cursors should be hidden initially")
 
             val showPoints = waitForSidePanelTag(MeshTestTags.SHOW_POINTS)
             performSemanticsClick(showPoints)
-            waitForVisualIdle()
+            waitForIdle()
 
             assertNotNull(waitForText("0,0"), "Point cursors should appear on the canvas")
         }
@@ -104,12 +105,12 @@ class MeshGuiTest {
     fun `export code copies an official mesh gradient painter to the clipboard`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
 
             performSemanticsClick(waitForTestTag(MeshTestTags.EXPORT_SCALE_MENU))
-            waitForVisualIdle()
+            waitForIdle()
             performSemanticsClick(waitForText("Copy points as Kotlin"))
-            waitForVisualIdle()
+            waitForIdle()
 
             waitForText("📋 Points copied to the clipboard!")
 
@@ -144,12 +145,12 @@ class MeshGuiTest {
     fun `updating rows adds another row section`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
 
             val rowsInput = waitForSidePanelTag(MeshTestTags.ROWS_INPUT)
             clearAndTypeText(rowsInput, "4")
             pressEnter()
-            waitForVisualIdle()
+            waitForIdle()
 
             waitForSidePanelText("Row 4")
             assertTrue(
@@ -164,7 +165,7 @@ class MeshGuiTest {
     fun `adding a custom color makes it available in point color dropdowns`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
 
             addCustomColor("FF0000")
             openPointColorDropdown(row = 0, col = 0)
@@ -177,7 +178,7 @@ class MeshGuiTest {
     fun `changing a point color selects the custom color`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
 
             addCustomColor("00FF00")
 
@@ -194,20 +195,20 @@ class MeshGuiTest {
     fun `deleting a custom color asks for confirmation first`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
 
             addCustomColor("0000FF")
             performSemanticsClick(waitForSidePanelTag(MeshTestTags.customColor("0000FF")))
-            waitForVisualIdle()
+            waitForIdle()
             waitForText("Delete #0000FF?")
 
             performSemanticsClick(waitForTestTag(MeshTestTags.DELETE_COLOR_CANCEL))
-            waitForVisualIdle()
+            waitForIdle()
             assertNull(findOneByText("Delete #0000FF?"), "Cancel should close the confirmation")
             assertNotNull(waitForSidePanelTag(MeshTestTags.customColor("0000FF")), "Cancel should keep the color")
 
             performSemanticsClick(waitForSidePanelTag(MeshTestTags.customColor("0000FF")))
-            waitForVisualIdle()
+            waitForIdle()
             performSemanticsClick(waitForTestTag(MeshTestTags.DELETE_COLOR_CONFIRM))
             // The add button shares the swatches' list item: while it's composed, a missing swatch is really gone.
             waitForSidePanelTag(MeshTestTags.ADD_CUSTOM_COLOR)
@@ -223,16 +224,16 @@ class MeshGuiTest {
     fun `a new document asks before discarding unsaved changes`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
             assertEquals("Untitled — Edited", fixture.windowTitle)
 
             performSemanticsClick(waitForTestTag(MeshTestTags.DOCUMENT))
-            waitForVisualIdle()
+            waitForIdle()
             performSemanticsClick(waitForText("New"))
             waitForTestTag(MeshTestTags.DOCUMENT_PROMPT)
             waitForText("Save changes to “Untitled”?")
             performSemanticsClick(waitForText("Don’t Save"))
-            waitForVisualIdle()
+            waitForIdle()
 
             waitForSidePanelNode("the new document's default grid") {
                 findOneByTestTag(MeshTestTags.ROWS_INPUT)?.takeIf { it.editableText == "3" }
@@ -244,7 +245,7 @@ class MeshGuiTest {
             openPointColorDropdown(row = 0, col = 0)
             assertNull(findOneByText("FF0000"), "Custom colors belong to the discarded document")
             pressKey(KeyEvent.VK_ESCAPE)
-            waitForVisualIdle()
+            waitForIdle()
         }
     }
 
@@ -253,7 +254,7 @@ class MeshGuiTest {
     fun `a document shortcut commits the field being edited first`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
             assertEquals("Untitled", fixture.windowTitle)
 
             // Type a new row count without pressing Enter, then press New.
@@ -268,14 +269,14 @@ class MeshGuiTest {
             } else {
                 pressKey(KeyEvent.VK_N, KeyEvent.CTRL_DOWN_MASK)
             }
-            waitForVisualIdle()
+            waitForIdle()
 
             waitForTestTag(MeshTestTags.DOCUMENT_PROMPT)
             eventually(description = "the typed row count to be committed") {
                 fixture.configuration.meshState.value.rows.takeIf { it == 5 }
             }
             performSemanticsClick(waitForText("Don’t Save"))
-            waitForVisualIdle()
+            waitForIdle()
         }
     }
 
@@ -297,7 +298,7 @@ class MeshGuiTest {
                 // The window gives its title bar 40dp, so the panel pages through a 64-row grid more
                 // slowly than it used to; the deepest scroll in the suite gets a longer budget.
                 waitForSidePanelTag(MeshTestTags.pointColor(0, MAX_GRID_SIZE - 1), timeout = 60.seconds)
-                waitForVisualIdle()
+                waitForIdle()
 
                 // A window shows a few dozen point editors; composing every one of them would be thousands.
                 val composed = allNodes().count { it.testTag?.startsWith(MeshTestTags.POINT_COLOR_PREFIX) == true }
@@ -347,13 +348,13 @@ class MeshGuiTest {
                 }
                 // Move focus elsewhere, since the list keeps a focused item composed.
                 performSemanticsClick(waitForSidePanelTag(MeshTestTags.ROWS_INPUT))
-                waitForVisualIdle()
+                waitForIdle()
 
                 waitForSidePanelTag(MeshTestTags.pointColor(MAX_GRID_SIZE - 1, 2))
                 assertNull(findOneByTestTag(MeshTestTags.CUSTOM_COLOR_INPUT), "The editor should be scrolled out of view")
 
                 waitForSidePanelTag(MeshTestTags.CUSTOM_COLOR_INPUT)
-                waitForVisualIdle()
+                waitForIdle()
                 refreshWindows()
                 val shownAgain = findOneByTestTag(MeshTestTags.CUSTOM_COLOR_INPUT)
                 assertEquals("ABCDEF", shownAgain?.editableText, "The editor should keep what was typed")
@@ -384,7 +385,7 @@ class MeshGuiTest {
 
                 waitForSidePanelTag(MeshTestTags.pointColor(MAX_GRID_SIZE - 1, 2))
                 waitForSidePanelTag(MeshTestTags.customColor("123456"))
-                waitForVisualIdle()
+                waitForIdle()
                 refreshWindows()
                 assertNull(findOneByText("Delete #123456?"), "Scrolling back should not reopen the confirmation")
             }
@@ -418,7 +419,7 @@ class MeshGuiTest {
     fun `a point row toggle opens the handles popup to edit and reset handles`(): Unit = runBlocking {
         with(fixture.automator) {
             waitForTestTag(MeshTestTags.APP)
-            waitForVisualIdle()
+            waitForIdle()
 
             val toggle = waitForSidePanelNode("the first point's handles toggle") {
                 findByContentDescription("Show control points for row 1, col 1").firstOrNull()

@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import data.DimensionMode
@@ -30,11 +31,16 @@ import org.jetbrains.jewel.ui.ComponentStyling
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class GradientCanvasTest {
+
+    @BeforeEach
+    @OptIn(InternalComposeUiApi::class)
+    fun registerGraphics() = registerSkikoComposeImplementation()
 
     @Test
     fun `subdivision points match MeshGradientPainter patch surface geometry without duplicate seams`() {
